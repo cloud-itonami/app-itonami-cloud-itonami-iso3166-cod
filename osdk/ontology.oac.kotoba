@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-cod
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.drcmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-cod")
+  (:iri-base "https://itonami.cloud/ns/drc-market-entry-compliance#")
+
+  (class :drc-market-entry-compliance/ProcurementEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:drc-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :drc-market-entry-compliance/entityId)
+    (:required [:drc-market-entry-compliance/entityId :drc-market-entry-compliance/legalName :drc-market-entry-compliance/nifTaxId :drc-market-entry-compliance/registrationDate :drc-market-entry-compliance/isConsortium :drc-market-entry-compliance/preferenceTierScore :drc-market-entry-compliance/registryId])
+    (:invariant "All jurisdictionCode properties must equal 'COD'; no COG (Republic of the Congo) facts or armp.cg citations may appear in this ontology.")
+    (:meaning "Invariant enforcer"))
+
+  (class :drc-market-entry-compliance/GovernorCheck
+    (:extends [:kotoba/Resource])
+    (:implements [:drc-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :drc-market-entry-compliance/checkId)
+    (:required [:drc-market-entry-compliance/checkId :drc-market-entry-compliance/checkType :drc-market-entry-compliance/passed :drc-market-entry-compliance/executedAt :drc-market-entry-compliance/severity :drc-market-entry-compliance/jurisdictionCode :drc-market-entry-compliance/entityId])
+    (:invariant "A procurement entity cannot advance to the award phase unless all seven governor checks have passed, including the preference-tier recompute")
+    (:meaning "Decision gate"))
+
+  (class :drc-market-entry-compliance/ProcurementPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:drc-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :drc-market-entry-compliance/phaseId)
+    (:required [:drc-market-entry-compliance/phaseId :drc-market-entry-compliance/phaseName :drc-market-entry-compliance/startedAt :drc-market-entry-compliance/completedAt :drc-market-entry-compliance/isActive :drc-market-entry-compliance/sequenceOrder :drc-market-entry-compliance/entityId])
+    (:invariant "Audit ledger entries are append-only; once written, isImmutable is permanently true and the dagCborHash must match the stored content.")
+    (:meaning "Integrity constraint"))
+
+  (class :drc-market-entry-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:drc-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :drc-market-entry-compliance/ledgerEntryId)
+    (:required [:drc-market-entry-compliance/ledgerEntryId :drc-market-entry-compliance/actionType :drc-market-entry-compliance/recordedAt :drc-market-entry-compliance/dagCborHash :drc-market-entry-compliance/isImmutable :drc-market-entry-compliance/sourceActor :drc-market-entry-compliance/phaseId])
+    (:invariant "Every RegulatoryStatute must have jurisdictionCode 'COD'; statutes referencing armp.cg or Congo-Brazzaville law are rejected at creation.")
+    (:meaning "Citation validator"))
+
+  (class :drc-market-entry-compliance/RegulatoryStatute
+    (:extends [:kotoba/Resource])
+    (:implements [:drc-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :drc-market-entry-compliance/statuteId)
+    (:required [:drc-market-entry-compliance/statuteId :drc-market-entry-compliance/statuteCitation :drc-market-entry-compliance/articleNumber :drc-market-entry-compliance/effectiveDate :drc-market-entry-compliance/isBinding :drc-market-entry-compliance/jurisdictionCode :drc-market-entry-compliance/checkId])
+    (:invariant "Procurement phases within an entity must follow strictly increasing sequenceOrder; no phase may be skipped or revisited out of order.")
+    (:meaning "Lifecycle ordering"))
+
+  (class :drc-market-entry-compliance/MarketEntryRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:drc-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :drc-market-entry-compliance/registryId)
+    (:required [:drc-market-entry-compliance/registryId :drc-market-entry-compliance/totalEntities :drc-market-entry-compliance/lastSyncedAt :drc-market-entry-compliance/isOperational :drc-market-entry-compliance/storeBackend :drc-market-entry-compliance/registryVersion])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The authoritative registry of all procurement entities and their current compliance status, maintained by the ARMP-aligned service."))
+
+  (relation :drc-market-entry-compliance/entityGovernorChecks
+    (:from :drc-market-entry-compliance/ProcurementEntity)
+    (:to :drc-market-entry-compliance/GovernorCheck)
+    (:foreign-key :drc-market-entry-compliance/entityId))
+
+  (relation :drc-market-entry-compliance/entityProcurementPhases
+    (:from :drc-market-entry-compliance/ProcurementEntity)
+    (:to :drc-market-entry-compliance/ProcurementPhase)
+    (:foreign-key :drc-market-entry-compliance/entityId))
+
+  (relation :drc-market-entry-compliance/governorCheckStatutes
+    (:from :drc-market-entry-compliance/GovernorCheck)
+    (:to :drc-market-entry-compliance/RegulatoryStatute)
+    (:foreign-key :drc-market-entry-compliance/checkId))
+
+  (relation :drc-market-entry-compliance/phaseAuditEntries
+    (:from :drc-market-entry-compliance/ProcurementPhase)
+    (:to :drc-market-entry-compliance/AuditLedgerEntry)
+    (:foreign-key :drc-market-entry-compliance/phaseId))
+
+  (relation :drc-market-entry-compliance/registryEntities
+    (:from :drc-market-entry-compliance/MarketEntryRegistry)
+    (:to :drc-market-entry-compliance/ProcurementEntity)
+    (:foreign-key :drc-market-entry-compliance/registryId))
+
+  (action :drc-market-entry-compliance/register-procurement-entity
+    (:target :drc-market-entry-compliance/ProcurementEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new economic operator in the DRC market-entry registry, triggering initial governor checks and NIF/DGI tax-id validation."))
+
+  (action :drc-market-entry-compliance/execute-governor-check
+    (:target :drc-market-entry-compliance/GovernorCheck)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs a single jurisdiction-specific compliance check (e.g., Loi n°10/010 Art. 37 preference-tier recompute) against a procurement entity."))
+
+  (action :drc-market-entry-compliance/advance-procurement-phase
+    (:target :drc-market-entry-compliance/ProcurementPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a procurement entity to the next phase in the langgraph-clj StateGraph lifecycle."))
+
+  (action :drc-market-entry-compliance/append-audit-entry
+    (:target :drc-market-entry-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable, hash-verified entry to the append-only audit ledger recording a state transition or governor verdict."))
+
+  (action :drc-market-entry-compliance/sync-market-entry-registry
+    (:target :drc-market-entry-compliance/MarketEntryRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Synchronizes the registry state with the underlying MemStore or DatomicStore backend."))
+
+)
