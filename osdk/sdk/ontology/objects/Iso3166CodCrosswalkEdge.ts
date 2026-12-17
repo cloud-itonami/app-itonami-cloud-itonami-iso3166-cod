@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcurementEntity } from './ProcurementEntity.js';
+import type { Iso3166CodConceptNode } from './Iso3166CodConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,32 +15,52 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace MarketEntryRegistry {
+export namespace Iso3166CodCrosswalkEdge {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOperational'
-    | 'lastSyncedAt'
-    | 'registryId'
-    | 'registryVersion'
-    | 'storeBackend'
-    | 'totalEntities'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly registeredEntities: ProcurementEntity.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Iso3166CodConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CrosswalkEdgeId'
+     */
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -62,39 +82,33 @@ export namespace MarketEntryRegistry {
     /**
      *   property status: active
      *
-     *   display name: 'IsOperational'
+     *   display name: 'MappingRelation'
      */
-    readonly isOperational: $PropType['boolean'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistryId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registryId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistryVersion'
+     *   display name: 'TargetConceptCode'
      */
-    readonly registryVersion: $PropType['integer'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StoreBackend'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly storeBackend: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalEntities'
-     */
-    readonly totalEntities: $PropType['integer'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,35 +124,35 @@ export namespace MarketEntryRegistry {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<MarketEntryRegistry, MarketEntryRegistry.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166CodCrosswalkEdge, Iso3166CodCrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MarketEntryRegistry.Props = keyof MarketEntryRegistry.Props,
-  > = $Osdk.Instance<MarketEntryRegistry, OPTIONS, K>;
+    K extends keyof Iso3166CodCrosswalkEdge.Props = keyof Iso3166CodCrosswalkEdge.Props,
+  > = $Osdk.Instance<Iso3166CodCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof MarketEntryRegistry.Props = keyof MarketEntryRegistry.Props,
+    K extends keyof Iso3166CodCrosswalkEdge.Props = keyof Iso3166CodCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface MarketEntryRegistry extends $ObjectTypeDefinition {
+export interface Iso3166CodCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'MarketEntryRegistry';
-  primaryKeyApiName: 'registryId';
+  apiName: 'Iso3166CodCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: MarketEntryRegistry.ObjectSet;
-    props: MarketEntryRegistry.Props;
-    linksType: MarketEntryRegistry.Links;
-    strictProps: MarketEntryRegistry.StrictProps;
-    requiredProps: 'registryId';
-    apiName: 'MarketEntryRegistry';
-    description: 'The authoritative registry of all procurement entities and their current compliance status, maintained by the ARMP-aligned service.';
-    displayName: 'Market-Entry Registry';
+    objectSet: Iso3166CodCrosswalkEdge.ObjectSet;
+    props: Iso3166CodCrosswalkEdge.Props;
+    linksType: Iso3166CodCrosswalkEdge.Links;
+    strictProps: Iso3166CodCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Iso3166CodCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISO3166-COD concepts to external registries.';
+    displayName: 'ISO3166-COD Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +160,42 @@ export interface MarketEntryRegistry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      registeredEntities: $ObjectMetadata.Link<ProcurementEntity, true>;
+      sourceConcept: $ObjectMetadata.Link<Iso3166CodConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'registryId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CrosswalkEdgeId'
+       */
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,39 +217,33 @@ export interface MarketEntryRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOperational'
+       *   display name: 'MappingRelation'
        */
-      isOperational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistryId'
+       *   display name: 'RepositoryAnchorId'
        */
-      registryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistryVersion'
+       *   display name: 'TargetConceptCode'
        */
-      registryVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StoreBackend'
+       *   display name: 'TargetSchemeCode'
        */
-      storeBackend: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalEntities'
-       */
-      totalEntities: $PropertyDef<'integer', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,21 +257,21 @@ export interface MarketEntryRegistry extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.MarketEntryRegistry';
+    rid: 'ri.Iso3166CodCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'registryId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const MarketEntryRegistry = {
+export const Iso3166CodCrosswalkEdge = {
   type: 'object',
-  apiName: 'MarketEntryRegistry',
+  apiName: 'Iso3166CodCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'registryId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.MarketEntryRegistry',
+    rid: 'ri.Iso3166CodCrosswalkEdge',
   },
-} satisfies MarketEntryRegistry & { internalDoNotUseMetadata: { rid: string } } as MarketEntryRegistry;
+} satisfies Iso3166CodCrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Iso3166CodCrosswalkEdge;
